@@ -27,8 +27,8 @@ def upgrade() -> None:
         sa.Column("is_active", sa.Boolean(), nullable=False),
         sa.Column("next_song_change_timestamp", sa.DateTime(), nullable=False),
         sa.Column("insert_time_stamp", sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(["current_track_id"], ["PoolMember.id"]),
-        sa.ForeignKeyConstraint(["user_id"], ["User.spotify_id"]),
+        sa.ForeignKeyConstraint(["current_track_id"], ["PoolMember.id"], name="PlaybackSession_current_track_id_fkey"),
+        sa.ForeignKeyConstraint(["user_id"], ["User.spotify_id"], name="PlaybackSession_user_id_fkey"),
         sa.PrimaryKeyConstraint("user_id"),
     )
     op.add_column("PoolMember", sa.Column("duration_ms", sa.Integer(), nullable=True))

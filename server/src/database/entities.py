@@ -47,7 +47,9 @@ class User(EntityBase):
 
 
 class UserSession(EntityBase):
-    user_id: Mapped[str] = mapped_column(ForeignKey("User.spotify_id"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("User.spotify_id", name="UserSession_user_id_fkey"), primary_key=True
+    )
     user_token: Mapped[str] = mapped_column(String(512), nullable=False)
     refresh_token: Mapped[str] = mapped_column(String(512), nullable=False)
     last_login_token: Mapped[str | None] = mapped_column(String(512), nullable=True)
@@ -63,8 +65,10 @@ class LoginState(EntityBase):
 class PoolMember(EntityBase):
     id: Mapped[int] = mapped_column(Integer(), primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(128), nullable=False)
-    user_id: Mapped[str] = mapped_column(ForeignKey("User.spotify_id"), nullable=False)
-    pool_id: Mapped[int] = mapped_column(ForeignKey("Pool.id", ondelete="CASCADE", onupdate="CASCADE"), nullable=False)
+    user_id: Mapped[str] = mapped_column(ForeignKey("User.spotify_id", name="PoolMember_user_id_fkey"), nullable=False)
+    pool_id: Mapped[int] = mapped_column(
+        ForeignKey("Pool.id", ondelete="CASCADE", onupdate="CASCADE", name="PoolMember_pool_id_fkey"), nullable=False
+    )
     image_url: Mapped[str] = mapped_column(String(256), nullable=False)
     content_uri: Mapped[str] = mapped_column(String(128), nullable=False)
     duration_ms: Mapped[int] = mapped_column(Integer(), nullable=True)
@@ -74,7 +78,9 @@ class PoolMember(EntityBase):
     # these.
     sort_order: Mapped[int] = mapped_column(Integer(), nullable=True)
     parent_id: Mapped[int | None] = mapped_column(
-        ForeignKey("PoolMember.id", onupdate="CASCADE", ondelete="CASCADE"), default=None, nullable=True
+        ForeignKey("PoolMember.id", onupdate="CASCADE", ondelete="CASCADE", name="PoolMember_parent_id_fkey"),
+        default=None,
+        nullable=True,
     )
 
     parent: Mapped[PoolMember] = relationship(lazy="joined", remote_side=[id], back_populates="children")  # noqa: A003
@@ -89,7 +95,14 @@ class PoolMember(EntityBase):
 
 class PoolMemberSpotifyMetadata(EntityBase):
     pool_member_id: Mapped[int] = mapped_column(
-        ForeignKey("PoolMember.id", onupdate="CASCADE", ondelete="CASCADE"), nullable=False, primary_key=True
+        ForeignKey(
+            "PoolMember.id",
+            onupdate="CASCADE",
+            ondelete="CASCADE",
+            name="PoolMemberSpotifyMetadata_pool_member_id_fkey",
+        ),
+        nullable=False,
+        primary_key=True,
     )
     pool_member: Mapped[PoolMember] = relationship(lazy="joined", back_populates="spotify_metadata")
     artists: Mapped[list[PoolMemberSpotifyMetadataArtist]] = relationship(
@@ -103,7 +116,12 @@ class PoolMemberSpotifyMetadata(EntityBase):
 
 class PoolMemberSpotifyMetadataArtist(EntityBase):
     pool_member_metadata_id: Mapped[int] = mapped_column(
-        ForeignKey("PoolMemberSpotifyMetadata.pool_member_id", onupdate="CASCADE", ondelete="CASCADE"),
+        ForeignKey(
+            "PoolMemberSpotifyMetadata.pool_member_id",
+            onupdate="CASCADE",
+            ondelete="CASCADE",
+            name="PoolMemberSpotifyMetadataArtist_pool_member_metadata_id_fkey",
+        ),
         nullable=False,
         primary_key=True,
     )
@@ -114,7 +132,13 @@ class PoolMemberSpotifyMetadataArtist(EntityBase):
 
 class PoolMemberRandomizationParameters(EntityBase):
     pool_member_id: Mapped[int] = mapped_column(
-        ForeignKey("PoolMember.id", ondelete="CASCADE", onupdate="CASCADE"), primary_key=True
+        ForeignKey(
+            "PoolMember.id",
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="PoolMemberRandomizationParameters_pool_member_id_fkey",
+        ),
+        primary_key=True,
     )
 
     weight: Mapped[float] = mapped_column(Float(), default=0, nullable=False)  # [-1, 1]
@@ -126,7 +150,9 @@ class PoolMemberRandomizationParameters(EntityBase):
 class Pool(EntityBase):
     id: Mapped[int] = mapped_column(Integer(), primary_key=True, autoincrement=True)
     name: Mapped[str | None] = mapped_column(String(32), nullable=True)  # Name null -> user transient pool
-    owner_user_id: Mapped[str] = mapped_column(ForeignKey("User.spotify_id"), nullable=False)
+    owner_user_id: Mapped[str] = mapped_column(
+        ForeignKey("User.spotify_id", name="Pool_owner_user_id_fkey"), nullable=False
+    )
 
     joined_users: Mapped[list[PoolJoinedUser]] = relationship(lazy="joined", back_populates="pool")
     share_data: Mapped[PoolShareData] = relationship(lazy="joined", back_populates="pool")
@@ -136,7 +162,8 @@ class Pool(EntityBase):
 
 class PoolShareData(EntityBase):
     pool_id: Mapped[int] = mapped_column(
-        ForeignKey("Pool.id", onupdate="CASCADE", ondelete="CASCADE"), primary_key=True
+        ForeignKey("Pool.id", onupdate="CASCADE", ondelete="CASCADE", name="PoolShareData_pool_id_fkey"),
+        primary_key=True,
     )
     code: Mapped[str] = mapped_column(String(8), nullable=False)
 
@@ -144,10 +171,16 @@ class PoolShareData(EntityBase):
 
 
 class PoolJoinedUser(EntityBase):
-    user_id: Mapped[str] = mapped_column(ForeignKey("User.spotify_id"), primary_key=True)
-    pool_id: Mapped[int] = mapped_column(ForeignKey("Pool.id", onupdate="CASCADE", ondelete="CASCADE"), nullable=False)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("User.spotify_id", name="PoolJoinedUser_user_id_fkey"), primary_key=True
+    )
+    pool_id: Mapped[int] = mapped_column(
+        ForeignKey("Pool.id", onupdate="CASCADE", ondelete="CASCADE", name="PoolJoinedUser_pool_id_fkey"),
+        nullable=False,
+    )
     promoted_track_id: Mapped[int] = mapped_column(
-        ForeignKey("PoolMember.id", onupdate="CASCADE", ondelete="CASCADE"), nullable=True
+        ForeignKey("PoolMember.id", onupdate="CASCADE", ondelete="CASCADE", name="PoolJoinedUser_promoted_track_fkey"),
+        nullable=True,
     )
 
     pool: Mapped[Pool] = relationship(lazy="joined", back_populates="joined_users")
@@ -156,10 +189,13 @@ class PoolJoinedUser(EntityBase):
 
 
 class PlaybackSession(EntityBase):
-    user_id: Mapped[str] = mapped_column(ForeignKey("User.spotify_id"), primary_key=True)
-    current_track_id: Mapped[int | None] = mapped_column(
-        ForeignKey("PoolMember.id", ondelete="SET NULL"), nullable=True
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("User.spotify_id", name="PlaybackSession_user_id_fkey"), primary_key=True
     )
+    current_track_id: Mapped[int | None] = mapped_column(
+        ForeignKey("PoolMember.id", ondelete="SET NULL", name="PlaybackSession_current_track_id_fkey"), nullable=True
+    )
+
     is_active: Mapped[bool] = mapped_column(Boolean(), default=True, nullable=False)
     next_song_change_timestamp: Mapped[datetime.datetime] = mapped_column(DateTime)
 
@@ -173,11 +209,32 @@ class PlaybackSession(EntityBase):
     current_track_album_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
     current_track: Mapped[PoolMember | None] = relationship()
+    current_track_artists: Mapped[list[PlaybackSessionArtist]] = relationship(
+        lazy="joined", back_populates="playback_session"
+    )
+
+
+class PlaybackSessionArtist(EntityBase):
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey(
+            "PlaybackSession.user_id", onupdate="CASCADE", ondelete="CASCADE", name="PlaybackSessionArtist_user_id_fkey"
+        ),
+        primary_key=True,
+    )
+
+    name: Mapped[str] = mapped_column(String(128), nullable=False, primary_key=True)
+    link: Mapped[str] = mapped_column(String(256), nullable=False)
+
+    playback_session: Mapped[PlaybackSession] = relationship(lazy="joined", back_populates="current_track_artists")
 
 
 class PlayedPoolMember(EntityBase):
     id: Mapped[int] = mapped_column(Integer(), primary_key=True, autoincrement=True)
-    joined_user_id: Mapped[str | None] = mapped_column(ForeignKey("PoolJoinedUser.user_id"), nullable=True)
-    pool_member_id: Mapped[int | None] = mapped_column(ForeignKey("PoolMember.id"), nullable=True)
+    joined_user_id: Mapped[str | None] = mapped_column(
+        ForeignKey("PoolJoinedUser.user_id", name="fk_played_pool_member_pool_joined_user"), nullable=True
+    )
+    pool_member_id: Mapped[int | None] = mapped_column(
+        ForeignKey("PoolMember.id", name="fk_played_pool_member_pool_member"), nullable=True
+    )
 
     played_time_ms: Mapped[int] = mapped_column(Integer(), nullable=False)

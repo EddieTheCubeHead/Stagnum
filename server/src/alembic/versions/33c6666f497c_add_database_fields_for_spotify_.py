@@ -28,7 +28,13 @@ def upgrade() -> None:
         sa.Column("album_name", sa.String(length=128), nullable=True),
         sa.Column("album_link", sa.String(length=256), nullable=True),
         sa.Column("insert_time_stamp", sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(["pool_member_id"], ["PoolMember.id"], onupdate="CASCADE", ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["pool_member_id"],
+            ["PoolMember.id"],
+            onupdate="CASCADE",
+            ondelete="CASCADE",
+            name="PoolMemberSpotifyMetadata_pool_member_id_fkey",
+        ),
         sa.PrimaryKeyConstraint("pool_member_id"),
     )
     op.create_table(
@@ -42,6 +48,7 @@ def upgrade() -> None:
             ["PoolMemberSpotifyMetadata.pool_member_id"],
             onupdate="CASCADE",
             ondelete="CASCADE",
+            name="PoolMemberSpotifyMetadataArtist_pool_member_metadata_id_fkey",
         ),
         sa.PrimaryKeyConstraint("pool_member_metadata_id", "name"),
     )

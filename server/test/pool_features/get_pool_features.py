@@ -135,6 +135,7 @@ def should_return_currently_playing_track_links(
     assert metadata.album_link is not None
     assert "api" not in metadata.album_link
     assert "url.spotify" in metadata.album_link
+    assert len(metadata.artists) > 0
     for artist in metadata.artists:
         assert "api" not in artist.link
         assert "url.spotify" in artist.link
