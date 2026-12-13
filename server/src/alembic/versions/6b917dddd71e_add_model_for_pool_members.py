@@ -31,7 +31,7 @@ def upgrade() -> None:
         sa.Column("parent_id", sa.Integer(), nullable=True),
         sa.Column("weight", sa.Integer(), nullable=False),
         sa.Column("insert_time_stamp", sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(["parent_id"], ["PoolMember.id"], name="PoolMember_pool_id_fkey"),
+        sa.ForeignKeyConstraint(["parent_id"], ["PoolMember.id"], name="PoolMember_parent_id_fkey"),
         sa.ForeignKeyConstraint(["user_id"], ["User.spotify_id"], name="PoolMember_user_id_fkey"),
         sa.PrimaryKeyConstraint("id"),
     )
