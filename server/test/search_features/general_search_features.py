@@ -158,6 +158,17 @@ def should_return_spotify_resource_link_in_artist_link_field(
                 assert "url.spotify" in artist.link
 
 
+def should_return_spotify_resource_link_in_album_link_field(
+    run_general_search: RunSearch, validate_model: ValidateModel
+) -> None:
+    result = run_general_search("my query")
+    response = validate_model(GeneralSearchResult, result)
+    for resource in response.tracks.items:
+        # We always mock the href with "api" string and the external url with "url.spotify"
+        assert "api" not in resource.album.link
+        assert "url.spotify" in resource.album.link
+
+
 @pytest.mark.parametrize("date_string", ("2021-01-10", "2021-01", "2021"))
 def should_accept_any_date_starting_with_year(
     test_client: TestClient,

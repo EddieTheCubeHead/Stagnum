@@ -1,10 +1,17 @@
 import { describe, it, expect, vi, afterEach, beforeEach, beforeAll, afterAll } from "vitest"
-import { act, screen, waitFor } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import { testApp } from "./utils/testComponent.tsx"
 import { mockLoginState } from "./utils/mockLoginState.ts"
 import { server } from "./server.ts"
 import { post, DEFAULT_RESPONSE_AUTH_TOKEN, get } from "./handlers.ts"
-import { foreignPool, mockedCollectionPoolData, mockedSkippedPoolData, pausedPool, sharedPool } from "./data/pool.ts"
+import {
+    foreignPool,
+    mockedCollectionPoolData,
+    mockedSkippedPoolData,
+    mockedTrackPoolData,
+    pausedPool,
+    sharedPool,
+} from "./data/pool.ts"
 import { mockSearchData } from "./data/search.ts"
 import { http, HttpResponse } from "msw"
 import { TEST_BACKEND_URL } from "../setup-vitest.ts"
@@ -220,13 +227,27 @@ describe("Tool bar", () => {
     })
 
     describe("Playback", () => {
-        it("Should display playback state if pool exists", async () => {
+        it("Should display playback state with links if pool exists", async () => {
             const mockPool = mockedCollectionPoolData
             await testApp()
+            expect(screen.getByRole("link", { name: mockPool.currently_playing.name })).toBeVisible()
+            mockPool.currently_playing.metadata.artists.forEach((artist) => {
+                expect(screen.getByRole("link", { name: artist.name })).toBeVisible()
+            })
+        })
+
+        it("Should link to played track album in playback icon", async () => {
+            const mockPool = mockedTrackPoolData
+            server.use(get("pool", mockedTrackPoolData))
+            await testApp()
+            // One in pool view, another one in playback view
+            const trackAlbumIconLink = screen.getAllByRole("link", {
+                name: mockPool.currently_playing.metadata.album_name!,
+            })[1]
+            expect(trackAlbumIconLink).toBeVisible()
             expect(
-                screen.getByRole("img", { name: `Currently playing ${mockPool.currently_playing.name} icon` }),
-            ).toBeVisible()
-            expect(screen.getByText(mockPool.currently_playing.name)).toBeVisible()
+                within(trackAlbumIconLink).getByAltText(`${mockPool.currently_playing.metadata.album_name}`),
+            ).toHaveAttribute("src", mockPool.currently_playing.spotify_icon_uri)
         })
 
         it("Should pause playback on clicking pause on playback display", async () => {

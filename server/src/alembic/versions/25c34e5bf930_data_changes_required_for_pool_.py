@@ -26,7 +26,13 @@ def upgrade() -> None:
         sa.Column("weight", sa.Float(), nullable=False),
         sa.Column("skips_since_last_play", sa.Integer(), nullable=False),
         sa.Column("insert_time_stamp", sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(["pool_member_id"], ["PoolMember.id"], onupdate="CASCADE", ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["pool_member_id"],
+            ["PoolMember.id"],
+            onupdate="CASCADE",
+            ondelete="CASCADE",
+            name="PoolMemberRandomizationParameters_pool_member_id_fkey",
+        ),
         sa.PrimaryKeyConstraint("pool_member_id"),
     )
     op.add_column("PoolJoinedUser", sa.Column("playback_time_ms", sa.Integer(), nullable=False))

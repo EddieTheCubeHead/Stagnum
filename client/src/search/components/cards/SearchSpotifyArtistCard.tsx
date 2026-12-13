@@ -11,7 +11,7 @@ export const SearchSpotifyArtistCard = ({ artist }: SearchSpotifyArtistCardProps
     return (
         <SearchResourceCard
             resource={artist}
-            iconSource={artist}
+            iconSource={{ iconResourceHref: artist.link, iconPictureLink: artist.icon_link, iconName: artist.name }}
             nameField={<CardText text={artist.name} title={artist.name} link={artist.link} size={Size.s} />}
         />
     )

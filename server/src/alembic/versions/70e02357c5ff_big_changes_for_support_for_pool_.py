@@ -26,7 +26,7 @@ def upgrade() -> None:
         sa.Column("name", sa.String(length=32), nullable=True),
         sa.Column("owner_user_id", sa.String(length=64), nullable=False),
         sa.Column("insert_time_stamp", sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(["owner_user_id"], ["User.spotify_id"]),
+        sa.ForeignKeyConstraint(["owner_user_id"], ["User.spotify_id"], name="Pool_owner_user_id_fkey"),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_table(
@@ -36,7 +36,7 @@ def upgrade() -> None:
         sa.Column("refresh_token", sa.String(length=512), nullable=False),
         sa.Column("expires_at", sa.DateTime(), nullable=False),
         sa.Column("insert_time_stamp", sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(["user_id"], ["User.spotify_id"]),
+        sa.ForeignKeyConstraint(["user_id"], ["User.spotify_id"], name="UserSession_user_id_fkey"),
         sa.PrimaryKeyConstraint("user_id"),
     )
     op.create_table(
@@ -44,8 +44,10 @@ def upgrade() -> None:
         sa.Column("user_id", sa.String(length=64), nullable=False),
         sa.Column("pool_id", sa.Integer(), nullable=False),
         sa.Column("insert_time_stamp", sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(["pool_id"], ["Pool.id"], onupdate="CASCADE", ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(["user_id"], ["User.spotify_id"]),
+        sa.ForeignKeyConstraint(
+            ["pool_id"], ["Pool.id"], onupdate="CASCADE", ondelete="CASCADE", name="PoolJoinedUser_pool_id_fkey"
+        ),
+        sa.ForeignKeyConstraint(["user_id"], ["User.spotify_id"], name="PoolJoinedUser_user_id_fkey"),
         sa.PrimaryKeyConstraint("user_id"),
     )
     op.create_table(
@@ -53,7 +55,9 @@ def upgrade() -> None:
         sa.Column("pool_id", sa.Integer(), nullable=False),
         sa.Column("code", sa.String(length=8), nullable=False),
         sa.Column("insert_time_stamp", sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(["pool_id"], ["Pool.id"], onupdate="CASCADE", ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["pool_id"], ["Pool.id"], onupdate="CASCADE", ondelete="CASCADE", name="PoolShareData_pool_id_fkey"
+        ),
         sa.PrimaryKeyConstraint("pool_id"),
     )
     op.add_column("PoolMember", sa.Column("pool_id", sa.Integer(), nullable=False))

@@ -88,7 +88,6 @@ def should_start_pool_playback_from_tracks_when_posting_new_pool_from_tracks(
     assert_playback_started(track_uris)
 
 
-@pytest.mark.wip
 def should_start_pool_playback_on_creating_pool_from_added_member(
     mock_track_fetch: MockTrackFetch,
     test_client: TestClient,

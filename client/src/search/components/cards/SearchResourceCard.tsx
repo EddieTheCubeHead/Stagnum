@@ -1,5 +1,4 @@
 import { CardBase } from "../../../common/components/cards/CardBase.tsx"
-import { PlayableSpotifyResourceWithIcon } from "../../models/PlayableSpotifyResourceWithIcon.ts"
 import { ReactNode } from "react"
 import { PlayIconSvg } from "../../../common/icons/svgs/PlayIconSvg.tsx"
 import { IconButton } from "../../../common/icons/IconButton.tsx"
@@ -10,10 +9,11 @@ import { AddIconSvg } from "../../../common/icons/svgs/AddIconSvg.tsx"
 import { useAddToPool } from "../../hooks/useAddToPool.ts"
 import { useMutatePool } from "../../../pool/hooks/useMutatePool.ts"
 import { useModals } from "../../../common/modals/useModals.ts"
+import { CardIcon, CardIconProps } from "../../../common/components/cards/CardIcon.tsx"
 
 interface SearchResourceCardProps {
     resource: PlayableSpotifyResource
-    iconSource: PlayableSpotifyResourceWithIcon
+    iconSource: CardIconProps
     nameField: ReactNode
 }
 
@@ -31,11 +31,7 @@ export const SearchResourceCard = ({ resource, iconSource, nameField }: SearchRe
             : () => setModal({ type: "ConfirmPoolOverwrite", props: { newPoolResource: resource } })
     return (
         <CardBase>
-            <img
-                src={iconSource.icon_link}
-                alt={`Album ${iconSource.name} icon`}
-                className="h-iconSize w-iconSize pointer-events-none select-none"
-            />
+            <CardIcon {...iconSource} />
             {nameField}
             <div className="grow" />
             <IconButton svg={<AddIconSvg />} onClick={addToPool} label={`Add ${resource.name} to pool`} />
