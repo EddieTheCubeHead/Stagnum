@@ -53,6 +53,9 @@ def upgrade() -> None:
     op.create_foreign_key(
         "fk_played_pool_member_pool_joined_user", "PlayedPoolMember", "PoolJoinedUser", ["joined_user_id"], ["user_id"]
     )
+    op.add_column("PlaybackSession", sa.Column("current_track_link", sa.String(length=256), nullable=True))
+    op.add_column("PlaybackSession", sa.Column("current_track_album_link", sa.String(length=256), nullable=True))
+    op.add_column("PlaybackSession", sa.Column("current_track_album_name", sa.String(length=128), nullable=True))
 
 
 def downgrade() -> None:
@@ -78,3 +81,6 @@ def downgrade() -> None:
     )
     op.drop_table("PoolMemberSpotifyMetadataArtist")
     op.drop_table("PoolMemberSpotifyMetadata")
+    op.drop_column("PlaybackSession", "current_track_album_name")
+    op.drop_column("PlaybackSession", "current_track_album_link")
+    op.drop_column("PlaybackSession", "current_track_link")
