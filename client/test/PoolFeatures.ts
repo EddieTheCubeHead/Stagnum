@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { usePoolStore } from "../src/common/stores/poolStore.ts"
 import { testApp } from "./utils/testComponent.tsx"
-import { act, screen } from "@testing-library/react"
+import { act, screen, within } from "@testing-library/react"
 import { server } from "./server.ts"
 import { mockLoginState } from "./utils/mockLoginState.ts"
 import { DEFAULT_RESPONSE_AUTH_TOKEN, del, delError, get, post, webSocket } from "./handlers.ts"
@@ -38,7 +38,11 @@ describe("Pool", () => {
         server.use(get("pool", mockedTrackPoolData))
         await testApp()
 
-        expect(await screen.findByText(mockedTrackPoolData.users[0].tracks[0].name)).toBeVisible()
+        const trackLink = await screen.findByText(mockedTrackPoolData.users[0].tracks[0].name)
+        expect(trackLink).toBeVisible()
+        mockedTrackPoolData.users[0].tracks[0].metadata.artists.forEach((artist) => {
+            expect(within(trackLink.parentElement!.parentElement!).getByText(artist.name)).toBeVisible()
+        })
     })
 
     it("Should say 'Pool owner: You' if pool is owned by current user", async () => {
@@ -69,6 +73,41 @@ describe("Pool", () => {
         )
 
         expect(screen.getByText(mockedCollectionPoolData.users[0].collections[0].tracks[0].name)).toBeVisible()
+    })
+
+    it("Should render links for pool collections", async () => {
+        await testApp()
+        mockedCollectionPoolData.users[0].collections.forEach((collection) => {
+            // We want three links - link in collection icon, link in collection name and link in playback state icon
+            expect(screen.getAllByRole("link", { name: collection.name }).length).toEqual(3)
+        })
+    })
+
+    it("Should render links for pool tracks, their artists and albums", async () => {
+        const { user } = await testApp()
+        await user.click(
+            await screen.findByRole("button", {
+                name: `Open ${mockedCollectionPoolData.users[0].collections[0].name}`,
+            }),
+        )
+
+        mockedCollectionPoolData.users[0].collections[0].tracks.forEach((track) => {
+            const trackLink =
+                track.name === mockedCollectionPoolData.currently_playing.name
+                    ? screen.getAllByRole("link", { name: track.name })[0]
+                    : screen.getByRole("link", { name: track.name })
+            expect(trackLink).toBeVisible()
+            expect(
+                within(trackLink.parentElement!.parentElement!.parentElement!).getByRole("link", {
+                    name: track.metadata.album_name!,
+                }),
+            ).toBeVisible()
+            track.metadata.artists.forEach((artist) => {
+                expect(
+                    within(trackLink.parentElement!.parentElement!).getByRole("link", { name: artist.name }),
+                ).toBeVisible()
+            })
+        })
     })
 
     describe("Member deletion", () => {

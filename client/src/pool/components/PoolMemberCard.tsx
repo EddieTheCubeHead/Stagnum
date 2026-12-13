@@ -8,6 +8,8 @@ import { IconButton } from "../../common/icons/IconButton.tsx"
 import { useDeletePoolContent } from "../hooks/useDeletePoolContent.ts"
 import { PromotePoolTrackIconButton } from "./PromotePoolTrackIconButton.tsx"
 import { useMutatePool } from "../hooks/useMutatePool.ts"
+import { CardIcon } from "../../common/components/cards/CardIcon.tsx"
+import { ResourceWithArtistNameField } from "../../common/components/cards/ResourceWithArtistNameField.tsx"
 
 interface PoolMemberParentExtraProps {
     setOpen: (open: boolean) => void
@@ -31,12 +33,24 @@ export const PoolMemberCard = ({ poolMember, parentProps, isTopLevel, isOwnedByC
             {parentProps && (
                 <CollapseIconButton open={parentProps.open} setOpen={parentProps.setOpen} category={poolMember.name} />
             )}
-            <img
-                src={poolMember.spotify_icon_uri}
-                alt={`Pool member ${poolMember.name} icon`}
-                className="h-iconSize w-iconSize pointer-events-none select-none"
+            <CardIcon
+                iconName={poolMember.metadata.album_name ?? poolMember.name}
+                iconPictureLink={poolMember.spotify_icon_uri}
+                iconResourceHref={poolMember.metadata.album_link ?? poolMember.metadata.link}
             />
-            <CardText title={poolMember.name} text={poolMember.name} size={Size.s} link={poolMember.metadata.link} />
+            {parentProps ? (
+                <CardText
+                    title={poolMember.name}
+                    text={poolMember.name}
+                    size={Size.s}
+                    link={poolMember.metadata.link}
+                />
+            ) : (
+                <ResourceWithArtistNameField
+                    track={{ name: poolMember.name, link: poolMember.metadata.link }}
+                    artists={poolMember.metadata.artists}
+                />
+            )}
             <div className="grow"></div>
             <PromotePoolTrackIconButton poolMember={poolMember} disabled={!isOwnedByCurrentUser} />
             <IconButton

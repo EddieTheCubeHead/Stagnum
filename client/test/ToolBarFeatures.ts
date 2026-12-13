@@ -227,25 +227,23 @@ describe("Tool bar", () => {
     })
 
     describe("Playback", () => {
-        it("Should display playback state if pool exists", async () => {
-            const mockPool = mockedCollectionPoolData
-            await testApp()
-            expect(screen.getByText(mockPool.currently_playing.name)).toBeVisible()
-        })
-
-        it("Should link to played track in playback name", async () => {
+        it("Should display playback state with links if pool exists", async () => {
             const mockPool = mockedCollectionPoolData
             await testApp()
             expect(screen.getByRole("link", { name: mockPool.currently_playing.name })).toBeVisible()
+            mockPool.currently_playing.metadata.artists.forEach((artist) => {
+                expect(screen.getByRole("link", { name: artist.name })).toBeVisible()
+            })
         })
 
         it("Should link to played track album in playback icon", async () => {
             const mockPool = mockedTrackPoolData
             server.use(get("pool", mockedTrackPoolData))
             await testApp()
-            const trackAlbumIconLink = screen.getByRole("link", {
+            // One in pool view, another one in playback view
+            const trackAlbumIconLink = screen.getAllByRole("link", {
                 name: mockPool.currently_playing.metadata.album_name!,
-            })
+            })[1]
             expect(trackAlbumIconLink).toBeVisible()
             expect(
                 within(trackAlbumIconLink).getByAltText(`${mockPool.currently_playing.metadata.album_name}`),

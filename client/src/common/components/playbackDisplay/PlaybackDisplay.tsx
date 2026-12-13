@@ -1,6 +1,4 @@
 import { usePoolStore } from "../../stores/poolStore.ts"
-import { CardText } from "../cards/CardText.tsx"
-import { Size } from "../../constants/size.ts"
 import { SkipIconSvg } from "../../icons/svgs/SkipIconSvg.tsx"
 import { IconButton } from "../../icons/IconButton.tsx"
 import { useSkipCallback } from "../../hooks/useSkipCallback.ts"
@@ -8,6 +6,7 @@ import { useCallback } from "react"
 import { TogglePlaybackStateButton } from "./TogglePlaybackStateButton.tsx"
 import { useMeQuery } from "../../hooks/useMeQuery.ts"
 import { CardIcon } from "../cards/CardIcon.tsx"
+import { ResourceWithArtistNameField } from "../cards/ResourceWithArtistNameField.tsx"
 
 export const PlaybackDisplay = () => {
     const { pool } = usePoolStore()
@@ -25,11 +24,9 @@ export const PlaybackDisplay = () => {
                 iconResourceHref={pool.currently_playing.metadata.album_link!}
                 iconName={pool.currently_playing.metadata.album_name!}
             />
-            <CardText
-                size={Size.s}
-                text={pool.currently_playing.name}
-                title={pool.currently_playing.name}
-                link={pool.currently_playing.metadata.link}
+            <ResourceWithArtistNameField
+                track={{ name: pool.currently_playing.name, link: pool.currently_playing.metadata.link }}
+                artists={pool.currently_playing.metadata.artists}
             />
             <div className="grow" />
             <IconButton svg={<SkipIconSvg />} onClick={() => skipCallback()} disabled={!pool.is_active || !isOwnPool} />
