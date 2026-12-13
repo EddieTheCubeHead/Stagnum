@@ -309,9 +309,7 @@ def weighted_parameters(monkeypatch: MonkeyPatch) -> RandomizationParameters:
 
 
 @pytest.fixture
-def build_empty_queue(
-    create_mock_track_search_result: MockTrackSearchResult, current_playback_data: CurrentPlaybackData
-) -> BuildQueue:
+def build_empty_queue(create_mock_track_search_result: MockTrackSearchResult) -> BuildQueue:
     def wrapper() -> QueueData:
         currently_playing = create_mock_track_search_result()
         return {"currently_playing": currently_playing, "queue": []}
