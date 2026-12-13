@@ -77,7 +77,7 @@ def create_mock_playlist_fetch_result(
             playlist_tracks.append({  # noqa: PERF401 - type checking goes haywire with list comprehension here
                 "added_at": datetime.datetime.strftime(mock_datetime_wrapper.now(), "%Y-%m-%dT%H:%M:%SZ"),
                 "added_by": {
-                    "external_urls": {"spotify": f"https://fake.spotify.com/users/{user}"},
+                    "external_urls": {"spotify": f"https://url.spotify.com/users/{user}"},
                     "href": f"https://api.spotify.fake/v1/users/{user}",
                     "id": user,
                     "type": "user",
@@ -90,7 +90,7 @@ def create_mock_playlist_fetch_result(
         playlist_data = {
             "collaborative": False,
             "description": faker.paragraph(),
-            "external_urls": {"spotify": f"https://fake.spotify.fake/playlist/{playlist_id}"},
+            "external_urls": {"spotify": f"https://url.spotify.fake/playlist/{playlist_id}"},
             "followers": {"href": None, "total": random.randint(0, 9999)},
             "href": f"https://api.spotify.fake/v1/playlists/{playlist_id}?locale=en",
             "id": playlist_id,
@@ -99,7 +99,7 @@ def create_mock_playlist_fetch_result(
             ],
             "name": faker.text(max_nb_chars=25)[:-1],
             "owner": {
-                "external_urls": {"spotify": f"https://fake.spotify.com/users/{user}"},
+                "external_urls": {"spotify": f"https://url.spotify.fake/users/{user}"},
                 "href": f"https://api.spotify.fake/v1/users/{user}",
                 "id": user,
                 "type": "user",
@@ -314,8 +314,7 @@ def build_empty_queue(
 ) -> BuildQueue:
     def wrapper() -> QueueData:
         currently_playing = create_mock_track_search_result()
-        queue_tail = [current_playback_data.current_track] * 50
-        return {"currently_playing": currently_playing, "queue": queue_tail}
+        return {"currently_playing": currently_playing, "queue": []}
 
     return wrapper
 
@@ -340,14 +339,11 @@ def empty_queue(mock_empty_queue_get: BuildQueue) -> QueueData:
 
 
 @pytest.fixture
-def build_queue_with_song(
-    create_mock_track_search_result: MockTrackSearchResult, current_playback_data: CurrentPlaybackData
-) -> BuildQueue:
+def build_queue_with_song(create_mock_track_search_result: MockTrackSearchResult) -> BuildQueue:
     def wrapper() -> QueueData:
         currently_playing = create_mock_track_search_result()
         next_song = create_mock_track_search_result()
-        queue_tail = [current_playback_data.current_track] * 50
-        return {"currently_playing": currently_playing, "queue": [next_song, *queue_tail]}
+        return {"currently_playing": currently_playing, "queue": [next_song]}
 
     return wrapper
 
@@ -445,8 +441,7 @@ def create_spotify_playback(
         requests_client_get_queue.append(build_success_response(playback_state))
         if songs_in_queue is not None:
             next_songs = [create_mock_track_search_result() for _ in range(songs_in_queue)]
-            queue_tail = [current_playback_data.current_track] * 50
-            queue_data = {"currently_playing": song_data, "queue": next_songs + queue_tail}
+            queue_data = {"currently_playing": song_data, "queue": next_songs}
             requests_client_get_queue.append(build_success_response(queue_data))
         return song_end_timestamp
 

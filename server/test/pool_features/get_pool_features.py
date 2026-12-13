@@ -56,3 +56,85 @@ def should_return_self_as_owner(
 
     pool = validate_model(PoolFullContents, response)
     assert pool.owner.spotify_id == logged_in_user.spotify_id
+
+
+@pytest.mark.usefixtures("existing_pool")
+def should_return_self_link_album_link_and_artist_links_for_tracks(
+    test_client: TestClient, valid_token_header: Headers, validate_model: ValidateModel
+) -> None:
+    response = test_client.get("/pool", headers=valid_token_header)
+
+    pool = validate_model(PoolFullContents, response)
+    for track in pool.users[0].tracks:
+        metadata = track.metadata
+        assert metadata is not None
+        # We always mock the href with "api" string and the external url with "url.spotify"
+        assert "api" not in metadata.link
+        assert "url.spotify" in metadata.link
+        assert metadata.album_link is not None
+        assert "api" not in metadata.album_link
+        assert "url.spotify" in metadata.album_link
+        for artist in metadata.artists:
+            assert "api" not in artist.link
+            assert "url.spotify" in artist.link
+
+
+def should_return_self_link_and_possible_artist_links_for_collections(
+    create_pool: CreatePool, test_client: TestClient, valid_token_header: Headers, validate_model: ValidateModel
+) -> None:
+    create_pool(artists=10, albums=[10, 10, 12, 13], playlists=[10, 10, 8])
+    response = test_client.get("/pool", headers=valid_token_header)
+
+    pool = validate_model(PoolFullContents, response)
+    for collection in pool.users[0].collections:
+        metadata = collection.metadata
+        assert metadata is not None
+        # We always mock the href with "api" string and the external url with "url.spotify"
+        assert "api" not in metadata.link
+        assert "url.spotify" in metadata.link
+        assert metadata.album_link is None
+        for artist in metadata.artists:
+            assert "api" not in artist.link
+            assert "url.spotify" in artist.link
+
+
+def should_return_self_link_and_possible_artist_links_for_tracks_in_collections(
+    create_pool: CreatePool, test_client: TestClient, valid_token_header: Headers, validate_model: ValidateModel
+) -> None:
+    create_pool(artists=10, albums=[10, 10, 12, 13], playlists=[10, 10, 8])
+    response = test_client.get("/pool", headers=valid_token_header)
+
+    pool = validate_model(PoolFullContents, response)
+    for collection in pool.users[0].collections:
+        for track in collection.tracks:
+            metadata = track.metadata
+            assert metadata is not None
+            # We always mock the href with "api" string and the external url with "url.spotify"
+            assert "api" not in metadata.link
+            assert "url.spotify" in metadata.link
+            assert metadata.album_link is not None
+            assert "api" not in metadata.album_link
+            assert "url.spotify" in metadata.album_link
+            for artist in metadata.artists:
+                assert "api" not in artist.link
+                assert "url.spotify" in artist.link
+
+
+@pytest.mark.usefixtures("existing_pool")
+def should_return_currently_playing_track_links(
+    test_client: TestClient, valid_token_header: Headers, validate_model: ValidateModel
+) -> None:
+    response = test_client.get("/pool", headers=valid_token_header)
+
+    pool = validate_model(PoolFullContents, response)
+    metadata = pool.currently_playing.metadata
+    assert metadata is not None
+    # We always mock the href with "api" string and the external url with "url.spotify"
+    assert "api" not in metadata.link
+    assert "url.spotify" in metadata.link
+    assert metadata.album_link is not None
+    assert "api" not in metadata.album_link
+    assert "url.spotify" in metadata.album_link
+    for artist in metadata.artists:
+        assert "api" not in artist.link
+        assert "url.spotify" in artist.link

@@ -11,10 +11,23 @@ class PoolCreationData(BaseModel):
     spotify_uris: list[PoolContent]
 
 
+class PoolMemberSpotifyMetadataArtistModel(BaseModel):
+    name: str
+    link: str
+
+
+class PoolMemberSpotifyMetadataModel(BaseModel):
+    link: str
+    album_name: str | None = None
+    album_link: str | None = None
+    artists: list[PoolMemberSpotifyMetadataArtistModel] = []
+
+
 class PoolMember(BaseModel):
     name: str
     spotify_icon_uri: str
     spotify_resource_uri: str
+    metadata: PoolMemberSpotifyMetadataModel | None = None
 
 
 class SavedPoolMember(PoolMember):

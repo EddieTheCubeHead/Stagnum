@@ -36,7 +36,7 @@ export const PoolMemberCard = ({ poolMember, parentProps, isTopLevel, isOwnedByC
                 alt={`Pool member ${poolMember.name} icon`}
                 className="h-iconSize w-iconSize pointer-events-none select-none"
             />
-            <CardText title={poolMember.name} text={poolMember.name} size={Size.s} />
+            <CardText title={poolMember.name} text={poolMember.name} size={Size.s} link={poolMember.metadata.link} />
             <div className="grow"></div>
             <PromotePoolTrackIconButton poolMember={poolMember} disabled={!isOwnedByCurrentUser} />
             <IconButton

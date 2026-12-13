@@ -427,7 +427,7 @@ describe("Pool", () => {
             await user.click(await screen.findByRole("button", { name: "Delete pool" }))
             await user.click(await screen.findByRole("button", { name: "Continue" }))
 
-            await new Promise((r: TimerHandler) => setTimeout(r, 100))
+            await act(async () => await new Promise((r: TimerHandler) => setTimeout(r, 100)))
 
             expect(screen.queryByText(mockedTrackPoolData.users[0].tracks[0].name)).not.toBeInTheDocument()
         })

@@ -84,6 +84,32 @@ class PoolMember(EntityBase):
     randomization_parameters: Mapped[PoolMemberRandomizationParameters] = relationship(
         lazy="joined", back_populates="pool_member"
     )
+    spotify_metadata: Mapped[PoolMemberSpotifyMetadata] = relationship(lazy="joined", back_populates="pool_member")
+
+
+class PoolMemberSpotifyMetadata(EntityBase):
+    pool_member_id: Mapped[int] = mapped_column(
+        ForeignKey("PoolMember.id", onupdate="CASCADE", ondelete="CASCADE"), nullable=False, primary_key=True
+    )
+    pool_member: Mapped[PoolMember] = relationship(lazy="joined", back_populates="spotify_metadata")
+    artists: Mapped[list[PoolMemberSpotifyMetadataArtist]] = relationship(
+        lazy="joined", back_populates="spotify_metadata"
+    )
+
+    link: Mapped[str] = mapped_column(String(256), nullable=False)
+    album_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    album_link: Mapped[str | None] = mapped_column(String(256), nullable=True)
+
+
+class PoolMemberSpotifyMetadataArtist(EntityBase):
+    pool_member_metadata_id: Mapped[int] = mapped_column(
+        ForeignKey("PoolMemberSpotifyMetadata.pool_member_id", onupdate="CASCADE", ondelete="CASCADE"),
+        nullable=False,
+        primary_key=True,
+    )
+    name: Mapped[str] = mapped_column(String(128), nullable=False, primary_key=True)
+    link: Mapped[str] = mapped_column(String(256), nullable=False)
+    spotify_metadata: Mapped[PoolMemberSpotifyMetadata] = relationship(lazy="joined", back_populates="artists")
 
 
 class PoolMemberRandomizationParameters(EntityBase):
@@ -142,6 +168,9 @@ class PlaybackSession(EntityBase):
     current_track_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
     current_track_image_url: Mapped[str | None] = mapped_column(String(256), nullable=True)
     current_track_duration_ms: Mapped[int | None] = mapped_column(Integer(), nullable=True)
+    current_track_link: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    current_track_album_link: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    current_track_album_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
     current_track: Mapped[PoolMember | None] = relationship()
 

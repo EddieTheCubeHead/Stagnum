@@ -16,7 +16,7 @@ from api.common.dependencies import (
 )
 from api.common.helpers import build_auth_header, create_random_string, get_sharpest_icon, map_user_entity_to_model
 from api.common.models import UserModel
-from api.common.spotify_models import PlaylistData, TrackData
+from api.common.spotify_models import AlbumData, PlaylistData, TrackData
 from api.pool.helpers import (
     create_pool_return_model,
     map_pool_member_entity_to_model,
@@ -25,6 +25,8 @@ from api.pool.helpers import (
 from api.pool.models import (
     PoolContent,
     PoolFullContents,
+    PoolMemberSpotifyMetadataArtistModel,
+    PoolMemberSpotifyMetadataModel,
     PoolTrack,
     UnsavedPoolCollection,
     UnsavedPoolTrack,
@@ -40,6 +42,8 @@ from database.entities import (
     PoolJoinedUser,
     PoolMember,
     PoolMemberRandomizationParameters,
+    PoolMemberSpotifyMetadata,
+    PoolMemberSpotifyMetadataArtist,
     PoolShareData,
     User,
 )
@@ -53,15 +57,24 @@ _PLAYBACK_UPDATE_CUTOFF_MS = 3000
 FullPoolData = (list[PoolMember], list[User], bool, PoolTrack | None, str | None)
 
 
-def _build_tracks_with_image(tracks: list[dict], icon_uri: str) -> list[UnsavedPoolTrack]:
+def _build_tracks_with_image(tracks: list[dict], album: AlbumData) -> list[UnsavedPoolTrack]:
     # Weird bug at least in my test set where this fails pydantic validation if we return the list comprehension.
     # Extracting it into a separate variable fixed the bug. Mb investigate and report to pydantic?
     return [
         UnsavedPoolTrack(
             name=track["name"],
-            spotify_icon_uri=icon_uri,
+            spotify_icon_uri=get_sharpest_icon(album["images"]),
             spotify_resource_uri=track["uri"],
             duration_ms=track["duration_ms"],
+            metadata=PoolMemberSpotifyMetadataModel(
+                link=track["external_urls"]["spotify"],
+                album_name=album["name"],
+                album_link=album["external_urls"]["spotify"],
+                artists=[
+                    PoolMemberSpotifyMetadataArtistModel(name=artist["name"], link=artist["external_urls"]["spotify"])
+                    for artist in track["artists"]
+                ],
+            ),
         )
         for track in tracks
     ]
@@ -74,6 +87,15 @@ def _build_tracks_without_image(tracks: list[dict]) -> list[UnsavedPoolTrack]:
             spotify_icon_uri=get_sharpest_icon(track["album"]["images"]),
             spotify_resource_uri=track["uri"],
             duration_ms=track["duration_ms"],
+            metadata=PoolMemberSpotifyMetadataModel(
+                link=track["external_urls"]["spotify"],
+                album_name=track["album"]["name"],
+                album_link=track["album"]["external_urls"]["spotify"],
+                artists=[
+                    PoolMemberSpotifyMetadataArtistModel(name=artist["name"], link=artist["external_urls"]["spotify"])
+                    for artist in track["artists"]
+                ],
+            ),
         )
         for track in tracks
         if track is not None
@@ -109,22 +131,40 @@ class PoolSpotifyClientRaw:
 
     def _fetch_track(self, user: User, track_id: str) -> UnsavedPoolTrack:
         track_data = self._spotify_client.get(f"tracks/{track_id}", headers=build_auth_header(user))
+        metadata = PoolMemberSpotifyMetadataModel(
+            link=track_data["external_urls"]["spotify"],
+            album_link=track_data["album"]["external_urls"]["spotify"],
+            album_name=track_data["album"]["name"],
+            artists=[
+                PoolMemberSpotifyMetadataArtistModel(name=artist["name"], link=artist["external_urls"]["spotify"])
+                for artist in track_data["artists"]
+            ],
+        )
         return UnsavedPoolTrack(
             name=track_data["name"],
             spotify_icon_uri=get_sharpest_icon(track_data["album"]["images"]),
             spotify_resource_uri=track_data["uri"],
             duration_ms=track_data["duration_ms"],
+            metadata=metadata,
         )
 
     def _fetch_album(self, user: User, album_id: str) -> UnsavedPoolCollection:
         album_data = self._spotify_client.get(f"albums/{album_id}", headers=build_auth_header(user))
         sharpest_icon_url = get_sharpest_icon(album_data["images"])
-        tracks = _build_tracks_with_image(album_data["tracks"]["items"], sharpest_icon_url)
+        tracks = _build_tracks_with_image(album_data["tracks"]["items"], album_data)
+        metadata = PoolMemberSpotifyMetadataModel(
+            link=album_data["external_urls"]["spotify"],
+            artists=[
+                PoolMemberSpotifyMetadataArtistModel(name=artist["name"], link=artist["external_urls"]["spotify"])
+                for artist in album_data["artists"]
+            ],
+        )
         return UnsavedPoolCollection(
             name=album_data["name"],
             spotify_icon_uri=sharpest_icon_url,
             tracks=tracks,
             spotify_resource_uri=album_data["uri"],
+            metadata=metadata,
         )
 
     def _fetch_artist(self, user: User, artist_id: str) -> UnsavedPoolCollection:
@@ -137,6 +177,7 @@ class PoolSpotifyClientRaw:
             spotify_icon_uri=get_sharpest_icon(artist_data["images"]),
             tracks=tracks,
             spotify_resource_uri=artist_data["uri"],
+            metadata=PoolMemberSpotifyMetadataModel(link=artist_data["external_urls"]["spotify"]),
         )
 
     def _fetch_playlist(self, user: User, playlist_id: str) -> UnsavedPoolCollection:
@@ -147,6 +188,7 @@ class PoolSpotifyClientRaw:
             spotify_icon_uri=get_sharpest_icon(playlist_data["images"]),
             tracks=tracks,
             spotify_resource_uri=playlist_data["uri"],
+            metadata=PoolMemberSpotifyMetadataModel(link=playlist_data["external_urls"]["spotify"]),
         )
 
     def _fully_fetch_playlist(self, playlist_id: str, user: User) -> PlaylistData:
@@ -212,6 +254,14 @@ def _create_pool_member_entities(pool_contents: UnsavedPoolUserContents, pool: P
             pool_id=pool.id,
         )
         pool_member.randomization_parameters = PoolMemberRandomizationParameters()
+        pool_member.spotify_metadata = PoolMemberSpotifyMetadata(
+            link=track.metadata.link,
+            album_name=track.metadata.album_name,
+            album_link=track.metadata.album_link,
+            artists=[
+                PoolMemberSpotifyMetadataArtist(name=artist.name, link=artist.link) for artist in track.metadata.artists
+            ],
+        )
         session.add(pool_member)
         current_sort_order += 1
     for collection in pool_contents.collections:
@@ -222,6 +272,13 @@ def _create_pool_member_entities(pool_contents: UnsavedPoolUserContents, pool: P
             content_uri=collection.spotify_resource_uri,
             sort_order=current_sort_order,
             pool_id=pool.id,
+        )
+        parent.spotify_metadata = PoolMemberSpotifyMetadata(
+            link=collection.metadata.link,
+            artists=[
+                PoolMemberSpotifyMetadataArtist(name=artist.name, link=artist.link)
+                for artist in collection.metadata.artists
+            ],
         )
         session.add(parent)
         current_sort_order += 1
@@ -236,6 +293,15 @@ def _create_pool_member_entities(pool_contents: UnsavedPoolUserContents, pool: P
                 pool_id=pool.id,
                 parent_id=parent.id,
             )
+            pool_member.spotify_metadata = PoolMemberSpotifyMetadata(
+                link=track.metadata.link,
+                album_name=track.metadata.album_name,
+                album_link=track.metadata.album_link,
+                artists=[
+                    PoolMemberSpotifyMetadataArtist(name=artist.name, link=artist.link)
+                    for artist in track.metadata.artists
+                ],
+            )
             pool_member.randomization_parameters = PoolMemberRandomizationParameters()
             parent.children.append(pool_member)
             current_sort_order += 1
@@ -243,6 +309,18 @@ def _create_pool_member_entities(pool_contents: UnsavedPoolUserContents, pool: P
 
 def _purge_existing_transient_pool(user: UserModel, session: Session) -> None:
     _logger.info(f"Purging existing pool for user {user.display_name}")
+    session.execute(
+        delete(PoolMemberSpotifyMetadataArtist).where(
+            PoolMemberSpotifyMetadataArtist.spotify_metadata.has(
+                PoolMemberSpotifyMetadata.pool_member.has(PoolMember.user_id == user.spotify_id)
+            )
+        )
+    )
+    session.execute(
+        delete(PoolMemberSpotifyMetadata).where(
+            PoolMemberSpotifyMetadata.pool_member.has(PoolMember.user_id == user.spotify_id)
+        )
+    )
     session.execute(
         delete(PoolMemberRandomizationParameters).where(
             PoolMemberRandomizationParameters.pool_member.has(PoolMember.user_id == user.spotify_id)
@@ -345,6 +423,24 @@ def _delete_pool_member(possible_parent: PoolMember, user: User, session: Sessio
     )
 
     session.execute(
+        delete(PoolMemberSpotifyMetadataArtist).where(
+            PoolMemberSpotifyMetadataArtist.spotify_metadata.has(
+                PoolMemberSpotifyMetadata.pool_member.has(
+                    and_(PoolMember.parent_id == possible_parent.id, PoolMember.user_id == user.spotify_id)
+                )
+            )
+        )
+    )
+
+    session.execute(
+        delete(PoolMemberSpotifyMetadata).where(
+            PoolMemberSpotifyMetadata.pool_member.has(
+                and_(PoolMember.parent_id == possible_parent.id, PoolMember.user_id == user.spotify_id)
+            )
+        )
+    )
+
+    session.execute(
         delete(PoolMemberRandomizationParameters).where(
             PoolMemberRandomizationParameters.pool_member.has(
                 and_(PoolMember.parent_id == possible_parent.id, PoolMember.user_id == user.spotify_id)
@@ -356,6 +452,11 @@ def _delete_pool_member(possible_parent: PoolMember, user: User, session: Sessio
             and_(PoolMember.parent_id == possible_parent.id, PoolMember.user_id == user.spotify_id)
         )
     )
+
+    if possible_parent.spotify_metadata is not None:
+        for artist in possible_parent.spotify_metadata.artists:
+            session.delete(artist)
+        session.delete(possible_parent.spotify_metadata)
 
     if possible_parent.randomization_parameters is not None:
         session.delete(possible_parent.randomization_parameters)
@@ -436,6 +537,13 @@ def _get_current_track(pool: Pool, session: Session) -> UnsavedPoolTrack | None:
         spotify_icon_uri=playback_session.current_track_image_url,
         spotify_resource_uri=playback_session.current_track_uri,
         duration_ms=playback_session.current_track_duration_ms,
+        metadata=PoolMemberSpotifyMetadataModel(
+            link=playback_session.current_track_link,
+            album_link=playback_session.current_track_album_link,
+            album_name=playback_session.current_track_album_name,
+        )
+        if playback_session.current_track_link
+        else None,
     )
 
 
@@ -583,6 +691,9 @@ class PoolDatabaseConnectionRaw:
         existing_playback.current_track_uri = playing_track.content_uri
         existing_playback.current_track_image_url = playing_track.image_url
         existing_playback.current_track_duration = playing_track.duration_ms
+        existing_playback.current_track_link = playing_track.spotify_metadata.link
+        existing_playback.current_track_album_link = playing_track.spotify_metadata.album_link
+        existing_playback.current_track_album_name = playing_track.spotify_metadata.album_name
         new_song_length = datetime.timedelta(milliseconds=playing_track.duration_ms)
         if playback_end_timestamp is None:
             new_end_time = self._datetime_wrapper.now() + new_song_length
@@ -602,6 +713,9 @@ class PoolDatabaseConnectionRaw:
                 current_track_name=playing_track.name,
                 current_track_image_url=playing_track.image_url,
                 current_track_duration_ms=playing_track.duration_ms,
+                current_track_link=playing_track.spotify_metadata.link,
+                current_track_album_link=playing_track.spotify_metadata.album_link,
+                current_track_album_name=playing_track.spotify_metadata.album_name,
             )
         )
 
@@ -719,6 +833,9 @@ class PoolDatabaseConnectionRaw:
             playback.current_track_name = new_track.name
             playback.current_track_image_url = new_track.image_url
             playback.current_track_duration_ms = new_track.duration_ms
+            playback.current_track_link = new_track.spotify_metadata.link
+            playback.current_track_album_link = new_track.spotify_metadata.album_link
+            playback.current_track_album_name = new_track.spotify_metadata.album_name
             playback.next_song_change_timestamp = end_timestamp
 
     def stop_and_purge_playback(self, user: User) -> list[User]:
@@ -791,19 +908,6 @@ class WebsocketUpdaterRaw:
 
 
 WebsocketUpdater = Annotated[WebsocketUpdaterRaw, Depends()]
-
-
-def _get_additional_queue_part(queue_data: QueueData) -> list[TrackData]:
-    last_song_uri = queue_data["queue"][-1]["uri"]
-    additional_queue_part = []
-    for track_data in queue_data["queue"]:
-        if track_data["uri"] == last_song_uri:
-            break
-        additional_queue_part.append(track_data)
-
-    _logger.info(f"User queue: {additional_queue_part}")
-
-    return additional_queue_part
 
 
 def _validate_spotify_state(spotify_state: PlaybackStateData | None) -> bool:
@@ -899,6 +1003,15 @@ class PoolPlaybackServiceRaw:
             spotify_icon_uri=next_song.image_url,
             spotify_resource_uri=next_song.content_uri,
             duration_ms=next_song.duration_ms,
+            metadata=PoolMemberSpotifyMetadataModel(
+                link=next_song.spotify_metadata.link,
+                album_name=next_song.spotify_metadata.album_name,
+                album_link=next_song.spotify_metadata.album_link,
+                artists=[
+                    PoolMemberSpotifyMetadataArtistModel(name=artist.name, link=artist.link)
+                    for artist in next_song.spotify_metadata.artists
+                ],
+            ),
         )
 
     async def pause_playback(self, user: User) -> PoolFullContents:
@@ -955,19 +1068,28 @@ class PoolPlaybackServiceRaw:
             content_uri=actual_song_data["uri"],
             image_url=get_sharpest_icon(actual_song_data["album"]["images"]),
             duration_ms=actual_song_data["duration_ms"],
+            spotify_metadata=PoolMemberSpotifyMetadata(
+                link=actual_song_data["external_urls"]["spotify"],
+                album_name=actual_song_data["album"]["name"],
+                album_link=actual_song_data["album"]["external_urls"]["spotify"],
+                artists=[
+                    PoolMemberSpotifyMetadataArtist(name=artist["name"], link=artist["external_urls"]["spotify"])
+                    for artist in actual_song_data["artists"]
+                ],
+            ),
         )
         self._database_connection.save_unexpected_track_change(playback, new_track, end_timestamp)
         return new_track
 
     async def _fix_queue(self, user: User) -> bool:
         has_skipped_songs = False
-        queue_data = _get_additional_queue_part(self._spotify_client.get_user_queue(user))
+        queue_data = self._spotify_client.get_user_queue(user)["queue"]
         while len(queue_data) > 0:
             has_skipped_songs = True
             for track_data in queue_data:
                 _logger.info(f"Skipping track {track_data['name']} from user {user.spotify_username} queue.")
                 self._spotify_client.skip_current_song(user)
-            queue_data = _get_additional_queue_part(self._spotify_client.get_user_queue(user))
+            queue_data = self._spotify_client.get_user_queue(user)["queue"]
 
         return has_skipped_songs
 

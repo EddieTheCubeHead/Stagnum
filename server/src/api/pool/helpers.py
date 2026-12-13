@@ -1,7 +1,15 @@
 from logging import getLogger
 
 from api.common.helpers import map_user_entity_to_joined_user_model
-from api.pool.models import PoolCollection, PoolFullContents, PoolTrack, PoolUserContents, UnsavedPoolTrack
+from api.pool.models import (
+    PoolCollection,
+    PoolFullContents,
+    PoolMemberSpotifyMetadataArtistModel,
+    PoolMemberSpotifyMetadataModel,
+    PoolTrack,
+    PoolUserContents,
+    UnsavedPoolTrack,
+)
 from database.entities import PoolMember, User
 
 _logger = getLogger("main.api.pool.helpers")
@@ -15,9 +23,22 @@ def _create_collection_tracks(collection: PoolMember) -> list[PoolTrack]:
             spotify_icon_uri=track.image_url,
             spotify_resource_uri=track.content_uri,
             duration_ms=track.duration_ms,
+            metadata=build_pool_member_metadata(track),
         )
         for track in collection.children
     ]
+
+
+def build_pool_member_metadata(pool_member: PoolMember) -> PoolMemberSpotifyMetadataModel:
+    return PoolMemberSpotifyMetadataModel(
+        link=pool_member.spotify_metadata.link,
+        album_link=pool_member.spotify_metadata.album_link,
+        album_name=pool_member.spotify_metadata.album_name,
+        artists=[
+            PoolMemberSpotifyMetadataArtistModel(name=artist.name, link=artist.link)
+            for artist in pool_member.spotify_metadata.artists
+        ],
+    )
 
 
 def create_pool_return_model(
@@ -45,6 +66,7 @@ def create_pool_return_model(
                     spotify_icon_uri=pool_member.image_url,
                     spotify_resource_uri=pool_member.content_uri,
                     duration_ms=pool_member.duration_ms,
+                    metadata=build_pool_member_metadata(pool_member),
                 )
             )
         else:
@@ -55,6 +77,7 @@ def create_pool_return_model(
                     spotify_icon_uri=pool_member.image_url,
                     tracks=_create_collection_tracks(pool_member),
                     spotify_resource_uri=pool_member.content_uri,
+                    metadata=build_pool_member_metadata(pool_member),
                 )
             )
     return PoolFullContents(
@@ -73,6 +96,7 @@ def map_pool_member_entity_to_model(pool_member: PoolMember) -> PoolTrack:
         spotify_icon_uri=pool_member.image_url,
         spotify_resource_uri=pool_member.content_uri,
         duration_ms=pool_member.duration_ms,
+        metadata=build_pool_member_metadata(pool_member),
     )
 
 
@@ -83,4 +107,5 @@ def map_unsaved_pool_member_entity_to_model(pool_member: PoolMember) -> UnsavedP
         spotify_icon_uri=pool_member.image_url,
         spotify_resource_uri=pool_member.content_uri,
         duration_ms=pool_member.duration_ms,
+        metadata=build_pool_member_metadata(pool_member),
     )

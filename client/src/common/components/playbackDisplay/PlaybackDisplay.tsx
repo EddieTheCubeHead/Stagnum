@@ -7,6 +7,7 @@ import { useSkipCallback } from "../../hooks/useSkipCallback.ts"
 import { useCallback } from "react"
 import { TogglePlaybackStateButton } from "./TogglePlaybackStateButton.tsx"
 import { useMeQuery } from "../../hooks/useMeQuery.ts"
+import { CardIcon } from "../cards/CardIcon.tsx"
 
 export const PlaybackDisplay = () => {
     const { pool } = usePoolStore()
@@ -19,12 +20,17 @@ export const PlaybackDisplay = () => {
     return (
         <div className="min-w-56 max-w-96 h-bigCardHeight flex items-center grow bg-elementBackground-1 border-2 border-accent rounded-xl z-30 px-4 space-x-2 select-none pointer-events-auto">
             <TogglePlaybackStateButton />
-            <img
-                src={pool.currently_playing.spotify_icon_uri}
-                alt={`Currently playing ${pool.currently_playing.name} icon`}
-                className="h-iconSize w-iconSize pointer-events-none select-none"
+            <CardIcon
+                iconPictureLink={pool.currently_playing.spotify_icon_uri}
+                iconResourceHref={pool.currently_playing.metadata.album_link!}
+                iconName={pool.currently_playing.metadata.album_name!}
             />
-            <CardText size={Size.s} text={pool.currently_playing.name} title={pool.currently_playing.name} />
+            <CardText
+                size={Size.s}
+                text={pool.currently_playing.name}
+                title={pool.currently_playing.name}
+                link={pool.currently_playing.metadata.link}
+            />
             <div className="grow" />
             <IconButton svg={<SkipIconSvg />} onClick={() => skipCallback()} disabled={!pool.is_active || !isOwnPool} />
         </div>

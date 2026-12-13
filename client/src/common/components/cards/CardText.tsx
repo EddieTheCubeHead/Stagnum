@@ -4,7 +4,7 @@ interface CardTextProps {
     size: Size.xs | Size.s | Size.l
     text: string
     title: string
-    link?: string
+    link: string
 }
 
 export const CardText = ({ size, text, link, title }: CardTextProps) => {
@@ -14,17 +14,9 @@ export const CardText = ({ size, text, link, title }: CardTextProps) => {
     } else if (size === Size.l) {
         textSize = "font-semibold text-lg min-w-0 truncate text-ellipsis"
     }
-    if (link) {
-        return (
-            <a href={link} target="_blank" className={`text-text hover:underline ${textSize}`} title={title}>
-                {text}
-            </a>
-        )
-    }
-
     return (
-        <p title={title} className={`text-text hover:underline ${textSize}`}>
+        <a href={link} target="_blank" className={`text-text hover:underline ${textSize}`} title={title}>
             {text}
-        </p>
+        </a>
     )
 }

@@ -11,7 +11,11 @@ export const SearchSpotifyPlaylistCard = ({ playlist }: SearchSpotifyPlaylistCar
     return (
         <SearchResourceCard
             resource={playlist}
-            iconSource={playlist}
+            iconSource={{
+                iconPictureLink: playlist.icon_link,
+                iconResourceHref: playlist.link,
+                iconName: playlist.name,
+            }}
             nameField={<CardText text={playlist.name} title={playlist.name} link={playlist.link} size={Size.s} />}
         />
     )

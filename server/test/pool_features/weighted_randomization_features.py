@@ -10,7 +10,14 @@ from starlette.testclient import TestClient
 
 from api.pool.models import PoolContent, PoolCreationData, UnsavedPoolTrack
 from api.pool.randomization_algorithms import NextSongProvider, PoolRandomizer, RandomizationParameters
-from database.entities import PoolJoinedUser, PoolMember, PoolMemberRandomizationParameters, User
+from database.entities import (
+    PoolJoinedUser,
+    PoolMember,
+    PoolMemberRandomizationParameters,
+    PoolMemberSpotifyMetadata,
+    PoolMemberSpotifyMetadataArtist,
+    User,
+)
 from helpers.classes import CurrentPlaybackData, MockDateTimeWrapper
 from test_types.aliases import MockResponseQueue
 from test_types.callables import (
@@ -101,12 +108,21 @@ def mock_pool_member_spotify_fetch(
 ) -> MockPoolMemberSpotifyFetch:
     def wrapper(pool_member: PoolMember) -> None:
         response = {
+            "external_urls": {"spotify": f"https://{pool_member.name}.example.resource"},
             "duration_ms": pool_member.duration_ms,
             "is_playable": True,
             "name": pool_member.name,
             "album": {
-                "images": [{"url": f"https://pic.spotify.url/{pool_member.name}album", "height": 300, "width": 300}]
+                "images": [{"url": f"https://pic.spotify.url/{pool_member.name}album", "height": 300, "width": 300}],
+                "external_urls": {"spotify": f"https://{pool_member.name}album.example.resource"},
+                "name": f"{pool_member.name}album",
             },
+            "artists": [
+                {
+                    "external_urls": {"spotify": f"https://{pool_member.name}artist.example.resource"},
+                    "name": f"{pool_member.name}artist",
+                }
+            ],
             "preview_url": pool_member.image_url,
             "type": "track",
             "uri": pool_member.content_uri,
@@ -208,6 +224,12 @@ def create_parentless_pool_member(faker: FakerFixture) -> CreateParentlessPoolMe
             duration_ms=faker.random_int(120000, 600000),
             sort_order=sort_order,
             randomization_parameters=PoolMemberRandomizationParameters(weight=0, skips_since_last_play=0),
+            spotify_metadata=PoolMemberSpotifyMetadata(
+                link=faker.url(),
+                album_name=" ".join(faker.words(4)),
+                album_link=faker.url(),
+                artists=[PoolMemberSpotifyMetadataArtist(name=" ".join(faker.words(2)), link=faker.url())],
+            ),
         )
 
     return wrapper
