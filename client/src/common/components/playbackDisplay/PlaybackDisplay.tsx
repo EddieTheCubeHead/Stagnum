@@ -17,7 +17,7 @@ export const PlaybackDisplay = () => {
         return null
     }
     return (
-        <div className="min-w-56 max-w-96 h-bigCardHeight flex items-center grow bg-elementBackground-1 border-2 border-accent rounded-xl z-30 px-4 space-x-2 select-none pointer-events-auto">
+        <div className="min-w-56 max-w-96 h-bigCardHeight flex items-center grow bg-elementBackground-1 border-2 border-accent rounded-xl z-30 px-3 space-x-2 select-none pointer-events-auto">
             <TogglePlaybackStateButton />
             <CardIcon
                 iconPictureLink={pool.currently_playing.spotify_icon_uri}

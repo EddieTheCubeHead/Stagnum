@@ -30,7 +30,7 @@ export const SearchResourceCard = ({ resource, iconSource, nameField }: SearchRe
             ? () => mutate(undefined)
             : () => setModal({ type: "ConfirmPoolOverwrite", props: { newPoolResource: resource } })
     return (
-        <CardBase>
+        <CardBase label={resource.name}>
             <CardIcon {...iconSource} />
             {nameField}
             <div className="grow" />

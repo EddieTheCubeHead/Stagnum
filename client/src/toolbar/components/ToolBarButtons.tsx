@@ -18,23 +18,23 @@ export const ToolBarButtons = ({ setState }: ToolBarButtonProps) => {
 
     return (
         <div className="flex grow">
-            <div className="flex basis-1/4 items-center justify-center">
+            <li className="flex basis-1/4 items-center justify-center">
                 <IconButton
                     svg={<SharePoolIconSvg />}
                     size={Size.l}
                     onClick={() => setState("share")}
                     disabled={!hasPool}
                 />
-            </div>
-            <div className="flex basis-1/4 items-center justify-center">
+            </li>
+            <li className="flex basis-1/4 items-center justify-center">
                 <ToolBarHighlightedButton svg={<SearchIconSvg />} onClick={() => setState("search")} />
-            </div>
-            <div className="flex basis-1/4 items-center justify-center">
+            </li>
+            <li className="flex basis-1/4 items-center justify-center">
                 <IconButton svg={<JoinPoolIconSvg />} size={Size.l} onClick={() => setState("join")} />
-            </div>
-            <div className="flex basis-1/4 items-center justify-center">
+            </li>
+            <li className="flex basis-1/4 items-center justify-center">
                 <ToolBarClearPoolButton />
-            </div>
+            </li>
         </div>
     )
 }

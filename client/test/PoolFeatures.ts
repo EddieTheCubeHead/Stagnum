@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { usePoolStore } from "../src/common/stores/poolStore.ts"
 import { testApp } from "./utils/testComponent.tsx"
-import { act, screen, within } from "@testing-library/react"
+import { act, screen } from "@testing-library/react"
 import { server } from "./server.ts"
 import { mockLoginState } from "./utils/mockLoginState.ts"
 import { DEFAULT_RESPONSE_AUTH_TOKEN, del, delError, get, post, webSocket } from "./handlers.ts"
@@ -9,6 +9,7 @@ import {
     createMockedCollectionPoolData,
     createMockedTrackPoolData,
     foreignPool,
+    mixedCollectionPoolData,
     mockedCollectionPoolData,
     mockedTrackPoolData,
     promotedPool,
@@ -19,6 +20,7 @@ import { mockSearchData } from "./data/search.ts"
 import { delay, http, HttpResponse } from "msw"
 import { TEST_BACKEND_URL } from "../setup-vitest.ts"
 import { Pool } from "../src/common/models/Pool.ts"
+import { expectValidResourceCardForPoolTrack } from "./utils/testHelpers.ts"
 
 describe("Pool", () => {
     beforeAll(() => {
@@ -38,11 +40,9 @@ describe("Pool", () => {
         server.use(get("pool", mockedTrackPoolData))
         await testApp()
 
-        const trackLink = await screen.findByText(mockedTrackPoolData.users[0].tracks[0].name)
-        expect(trackLink).toBeVisible()
-        mockedTrackPoolData.users[0].tracks[0].metadata.artists.forEach((artist) => {
-            expect(within(trackLink.parentElement!.parentElement!).getByText(artist.name)).toBeVisible()
-        })
+        for (const track of mockedTrackPoolData.users[0].tracks) {
+            await expectValidResourceCardForPoolTrack(track)
+        }
     })
 
     it("Should say 'Pool owner: You' if pool is owned by current user", async () => {
@@ -76,11 +76,11 @@ describe("Pool", () => {
     })
 
     it("Should render links for pool collections", async () => {
+        server.use(get("pool", mixedCollectionPoolData))
         await testApp()
-        mockedCollectionPoolData.users[0].collections.forEach((collection) => {
-            // We want three links - link in collection icon, link in collection name and link in playback state icon
-            expect(screen.getAllByRole("link", { name: collection.name }).length).toEqual(3)
-        })
+        for (const collection of mixedCollectionPoolData.users[0].collections) {
+            await expectValidResourceCardForPoolTrack(collection)
+        }
     })
 
     it("Should render links for pool tracks, their artists and albums", async () => {
@@ -91,23 +91,9 @@ describe("Pool", () => {
             }),
         )
 
-        mockedCollectionPoolData.users[0].collections[0].tracks.forEach((track) => {
-            const trackLink =
-                track.name === mockedCollectionPoolData.currently_playing.name
-                    ? screen.getAllByRole("link", { name: track.name })[0]
-                    : screen.getByRole("link", { name: track.name })
-            expect(trackLink).toBeVisible()
-            expect(
-                within(trackLink.parentElement!.parentElement!.parentElement!).getByRole("link", {
-                    name: track.metadata.album_name!,
-                }),
-            ).toBeVisible()
-            track.metadata.artists.forEach((artist) => {
-                expect(
-                    within(trackLink.parentElement!.parentElement!).getByRole("link", { name: artist.name }),
-                ).toBeVisible()
-            })
-        })
+        for (const track of mockedCollectionPoolData.users[0].collections[0].tracks) {
+            await expectValidResourceCardForPoolTrack(track)
+        }
     })
 
     describe("Member deletion", () => {

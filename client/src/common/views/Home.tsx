@@ -21,10 +21,10 @@ export const Home = () => {
         <>
             <AlertHandler />
             <ModalRenderer />
-            <div className="flex grow min-w-0">
+            <main className="flex grow min-w-0">
                 {pool && <Pool />}
                 <Outlet />
-            </div>
+            </main>
         </>
     )
 }

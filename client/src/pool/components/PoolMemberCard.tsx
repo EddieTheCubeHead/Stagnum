@@ -29,7 +29,7 @@ export const PoolMemberCard = ({ poolMember, parentProps, isTopLevel, isOwnedByC
     const { mutationFn, optimisticOperation } = useDeletePoolContent(poolMember)
     const { mutate } = useMutatePool({ mutationFn, optimisticOperation, mutationKey: [MUTATION_DELETE] })
     return (
-        <CardBase isTopLevel={isTopLevel}>
+        <CardBase isTopLevel={isTopLevel} label={poolMember.name}>
             {parentProps && (
                 <CollapseIconButton open={parentProps.open} setOpen={parentProps.setOpen} category={poolMember.name} />
             )}
@@ -38,17 +38,17 @@ export const PoolMemberCard = ({ poolMember, parentProps, isTopLevel, isOwnedByC
                 iconPictureLink={poolMember.spotify_icon_uri}
                 iconResourceHref={poolMember.metadata.album_link ?? poolMember.metadata.link}
             />
-            {parentProps ? (
+            {poolMember.metadata.artists && poolMember.metadata.artists.length > 0 ? (
+                <ResourceWithArtistNameField
+                    track={{ name: poolMember.name, link: poolMember.metadata.link }}
+                    artists={poolMember.metadata.artists}
+                />
+            ) : (
                 <CardText
                     title={poolMember.name}
                     text={poolMember.name}
                     size={Size.s}
                     link={poolMember.metadata.link}
-                />
-            ) : (
-                <ResourceWithArtistNameField
-                    track={{ name: poolMember.name, link: poolMember.metadata.link }}
-                    artists={poolMember.metadata.artists}
                 />
             )}
             <div className="grow"></div>

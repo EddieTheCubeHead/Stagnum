@@ -20,11 +20,11 @@ export const SearchPlaylists = ({ playlists, isOpen, toggleOpen }: SearchPlaylis
                 setIsOpen={toggleOpen}
             />
             {isOpen ? (
-                <div className="flex-col space-y-1 pl-10 pr-1 pt-1">
+                <ol className="flex-col space-y-1 pl-10 pr-1 pt-1">
                     {playlists.items.map((playlist: SpotifyPlaylist) => (
                         <SearchSpotifyPlaylistCard key={playlist.uri} playlist={playlist} />
                     ))}
-                </div>
+                </ol>
             ) : (
                 <div className="flex-col pl-10 pr-1">
                     <div className="bg-elementBackground-1 h-1 -top-2 rounded-b-md"></div>

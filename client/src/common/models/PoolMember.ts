@@ -7,11 +7,9 @@ export interface PoolMember {
         link: string
         album_name: string | null
         album_link: string | null
-        artists: [
-            {
-                name: string
-                link: string
-            },
-        ]
+        artists: {
+            name: string
+            link: string
+        }[]
     }
 }
