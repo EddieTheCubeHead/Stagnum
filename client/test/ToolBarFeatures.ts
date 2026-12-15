@@ -119,7 +119,7 @@ describe("Tool bar", () => {
                     await router.invalidate()
                 })
 
-                expect(screen.getByRole("heading", { name: "Tracks" })).toBeVisible()
+                expect(await screen.findByRole("heading", { name: "Tracks" })).toBeVisible()
             })
 
             it("Should set search query with debounce delay after typing", async () => {
@@ -230,9 +230,12 @@ describe("Tool bar", () => {
         it("Should display playback state with links if pool exists", async () => {
             const mockPool = mockedCollectionPoolData
             await testApp()
-            expect(screen.getByRole("link", { name: mockPool.currently_playing.name })).toBeVisible()
+            const trackNameLink = screen.getByRole("link", { name: mockPool.currently_playing.name })
+            expect(trackNameLink).toBeVisible()
             mockPool.currently_playing.metadata.artists.forEach((artist) => {
-                expect(screen.getByRole("link", { name: artist.name })).toBeVisible()
+                expect(
+                    within(trackNameLink.parentElement!.parentElement!).getByRole("link", { name: artist.name }),
+                ).toBeVisible()
             })
         })
 

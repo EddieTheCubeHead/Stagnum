@@ -10,7 +10,7 @@ interface PoolCollectionSectionProps {
 export const PoolCollectionSection = ({ collection, isOwnedByCurrentUser }: PoolCollectionSectionProps) => {
     const [open, setOpen] = useState(false)
     return (
-        <div>
+        <ol>
             <PoolMemberCard
                 poolMember={collection}
                 parentProps={{ open, setOpen }}
@@ -32,6 +32,6 @@ export const PoolCollectionSection = ({ collection, isOwnedByCurrentUser }: Pool
                     <div className="bg-elementBackground-1 h-1 -top-2 rounded-b-md"></div>
                 </div>
             )}
-        </div>
+        </ol>
     )
 }

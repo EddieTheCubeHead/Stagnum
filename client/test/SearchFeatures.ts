@@ -1,12 +1,18 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { testApp } from "./utils/testComponent.tsx"
-import { act, screen, within } from "@testing-library/react"
+import { act, screen } from "@testing-library/react"
 import { mockLoginState } from "./utils/mockLoginState.ts"
 import { server } from "./server.ts"
 import { UserEvent } from "@testing-library/user-event/dist/cjs/setup/setup.js"
 import { get, post } from "./handlers.ts"
 import { mockSearchData, mockUniqueResultSearchData } from "./data/search.ts"
 import { mockedTrackPoolData } from "./data/pool.ts"
+import {
+    expectValidResourceCardForSearchAlbum,
+    expectValidResourceCardForSearchArtist,
+    expectValidResourceCardForSearchPlaylist,
+    expectValidResourceCardForSearchTrack,
+} from "./utils/testHelpers.ts"
 
 const searchCategories = ["tracks", "albums", "artists", "playlists"] as const
 const searchCategoryNames = ["Track", "Album", "Artist", "Playlist"] as const
@@ -86,47 +92,18 @@ describe("Search acceptance tests", () => {
 
         await search(user, router, "My search query")
         expect(await screen.findByRole("heading", { name: "Tracks" })).toBeVisible()
-        mockUniqueResultSearchData.tracks.items.forEach((track) => {
-            expect(screen.getByRole("link", { name: track.name })).toBeVisible()
-            expect(screen.getByRole("link", { name: track.artists[0].name })).toBeVisible()
-            const trackAlbumIconLink = screen.getByRole("link", { name: track.album.name })
-            expect(trackAlbumIconLink).toBeVisible()
-            expect(within(trackAlbumIconLink).getByAltText(`${track.album.name}`)).toHaveAttribute(
-                "src",
-                track.album.icon_link,
-            )
-        })
-        mockUniqueResultSearchData.albums.items.forEach((album) => {
-            // Link in both album icon and album name
-            const albumLinks = screen.getAllByRole("link", { name: album.name })
-            expect(albumLinks.length).toEqual(2)
-            albumLinks.forEach((linkNode) => {
-                expect(linkNode).toBeVisible()
-            })
-            expect(screen.getByRole("link", { name: album.artists[0].name })).toBeVisible()
-            const albumIconLink = albumLinks[0]
-            expect(within(albumIconLink).getByAltText(`${album.name}`)).toHaveAttribute("src", album.icon_link)
-        })
-        mockUniqueResultSearchData.artists.items.forEach((artist) => {
-            // Link in both artist icon and artist name
-            const artistLinks = screen.getAllByRole("link", { name: artist.name })
-            expect(artistLinks.length).toEqual(2)
-            artistLinks.forEach((linkNode) => {
-                expect(linkNode).toBeVisible()
-            })
-            const artistIconLink = artistLinks[0]
-            expect(within(artistIconLink).getByAltText(`${artist.name}`)).toHaveAttribute("src", artist.icon_link)
-        })
-        mockUniqueResultSearchData.playlists.items.forEach((playlist) => {
-            // Link in both playlist icon and playlist name
-            const playlistLinks = screen.getAllByRole("link", { name: playlist.name })
-            expect(playlistLinks.length).toEqual(2)
-            playlistLinks.forEach((linkNode) => {
-                expect(linkNode).toBeVisible()
-            })
-            const playlistIconLink = playlistLinks[0]
-            expect(within(playlistIconLink).getByAltText(`${playlist.name}`)).toHaveAttribute("src", playlist.icon_link)
-        })
+        for (const track of mockUniqueResultSearchData.tracks.items) {
+            await expectValidResourceCardForSearchTrack(track)
+        }
+        for (const album of mockUniqueResultSearchData.albums.items) {
+            await expectValidResourceCardForSearchAlbum(album)
+        }
+        for (const artist of mockUniqueResultSearchData.artists.items) {
+            await expectValidResourceCardForSearchArtist(artist)
+        }
+        for (const playlist of mockUniqueResultSearchData.playlists.items) {
+            await expectValidResourceCardForSearchPlaylist(playlist)
+        }
     })
 
     describe.each(searchCategoryNames)("Search category %s title card", (resourceType) => {

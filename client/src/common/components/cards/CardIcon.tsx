@@ -6,12 +6,13 @@ export interface CardIconProps {
 
 export const CardIcon = ({ iconPictureLink, iconResourceHref, iconName }: CardIconProps) => {
     return (
-        <a href={iconResourceHref} id={iconName} target="_blank">
-            <img
-                src={iconPictureLink}
-                alt={iconName}
-                className="h-iconSize w-iconSize pointer-events-none select-none"
-            />
+        <a
+            className="min-h-iconSize max-h-iconSize min-w-iconSize max-w-iconSize"
+            href={iconResourceHref}
+            id={iconName}
+            target="_blank"
+        >
+            <img src={iconPictureLink} alt={iconName} />
         </a>
     )
 }

@@ -632,3 +632,135 @@ export const mockedSkippedPoolData: Pool = {
     ...createMockedCollectionPoolData(),
     currently_playing: mockedCollectionPoolData.users[0].collections[0].tracks[2],
 }
+
+export const mixedCollectionPoolData: Pool = {
+    users: [
+        {
+            tracks: [],
+            collections: [
+                {
+                    name: "Soulavaris",
+                    spotify_icon_uri: "https://i.scdn.co/image/ab67616d0000b273e60ef5fe92dd1e91f6f586d8",
+                    spotify_resource_uri: "spotify:album:3OKKH8sylzytU8d9Yunxbk",
+                    metadata: {
+                        link: "https://open.spotify.com/album/3OKKH8sylzytU8d9Yunxbk",
+                        album_name: null,
+                        album_link: null,
+                        artists: [
+                            {
+                                name: "J. Karjalainen",
+                                link: "https://open.spotify.com/artist/03WFRA66hsZpJ5rqylE0vQ",
+                            },
+                        ],
+                    },
+                    id: 32,
+                    tracks: [
+                        {
+                            name: "Aurinko nousee ilman sua",
+                            spotify_icon_uri: "https://i.scdn.co/image/ab67616d0000b273e60ef5fe92dd1e91f6f586d8",
+                            spotify_resource_uri: "spotify:track:2cH2FJN3hPLZE2HRVaYM3Z",
+                            metadata: {
+                                link: "https://open.spotify.com/track/2cH2FJN3hPLZE2HRVaYM3Z",
+                                album_name: "Soulavaris",
+                                album_link: "https://open.spotify.com/album/3OKKH8sylzytU8d9Yunxbk",
+                                artists: [
+                                    {
+                                        name: "J. Karjalainen",
+                                        link: "https://open.spotify.com/artist/03WFRA66hsZpJ5rqylE0vQ",
+                                    },
+                                ],
+                            },
+                            id: 33,
+                            duration_ms: 245856,
+                        },
+                    ],
+                },
+                {
+                    name: "J. Karjalainen",
+                    spotify_icon_uri: "https://i.scdn.co/image/ab6761610000e5ebc1852ad553fe2e1ec1391fb8",
+                    spotify_resource_uri: "spotify:artist:03WFRA66hsZpJ5rqylE0vQ",
+                    metadata: {
+                        link: "https://open.spotify.com/artist/03WFRA66hsZpJ5rqylE0vQ",
+                        album_name: null,
+                        album_link: null,
+                        artists: [],
+                    },
+                    id: 43,
+                    tracks: [
+                        {
+                            name: "Joulupukin Töissä",
+                            spotify_icon_uri: "https://i.scdn.co/image/ab67616d0000b273c2798a79ee61d70a655f11b9",
+                            spotify_resource_uri: "spotify:track:5capWv86zDd1EsxcDHOnh2",
+                            metadata: {
+                                link: "https://open.spotify.com/track/5capWv86zDd1EsxcDHOnh2",
+                                album_name: "Kaikkien Aikojen Paras Joululevy 2",
+                                album_link: "https://open.spotify.com/album/0hdLTJ9wzz7rYYii8txiUp",
+                                artists: [
+                                    {
+                                        name: "J. Karjalainen",
+                                        link: "https://open.spotify.com/artist/03WFRA66hsZpJ5rqylE0vQ",
+                                    },
+                                ],
+                            },
+                            id: 44,
+                            duration_ms: 175346,
+                        },
+                    ],
+                },
+                {
+                    name: "Haluis joskus vetää livenä",
+                    spotify_icon_uri:
+                        "https://mosaic.scdn.co/640/ab67616d00001e0260209a0df81cb55402c4f22dab67616d00001e02b9abbedc516dd297039977bdab67616d00001e02cf39e4261576717ff4737bb6ab67616d00001e02e01d7d558032457b0e4883f6",
+                    spotify_resource_uri: "spotify:playlist:7AUuupGNWFxeX5DJihqnND",
+                    metadata: {
+                        link: "https://open.spotify.com/playlist/7AUuupGNWFxeX5DJihqnND",
+                        album_name: null,
+                        album_link: null,
+                        artists: [],
+                    },
+                    id: 16,
+                    tracks: [
+                        {
+                            name: "Home At Last",
+                            spotify_icon_uri: "https://i.scdn.co/image/ab67616d0000b273cf39e4261576717ff4737bb6",
+                            spotify_resource_uri: "spotify:track:4rJMVlcWta53qxlr4b5zrF",
+                            metadata: {
+                                link: "https://open.spotify.com/track/4rJMVlcWta53qxlr4b5zrF",
+                                album_name: "Aja",
+                                album_link: "https://open.spotify.com/album/1hOK2ey9W76x9GnftSRgrw",
+                                artists: [
+                                    {
+                                        name: "Steely Dan",
+                                        link: "https://open.spotify.com/artist/6P7H3ai06vU1sGvdpBwDmE",
+                                    },
+                                ],
+                            },
+                            id: 18,
+                            duration_ms: 335037,
+                        },
+                    ],
+                },
+            ],
+            user: mockMeData,
+        },
+    ],
+    is_active: true,
+    currently_playing: {
+        name: "Home At Last",
+        spotify_icon_uri: "https://i.scdn.co/image/ab67616d0000b273cf39e4261576717ff4737bb6",
+        spotify_resource_uri: "spotify:track:4rJMVlcWta53qxlr4b5zrF",
+        metadata: {
+            link: "https://open.spotify.com/track/4rJMVlcWta53qxlr4b5zrF",
+            album_name: "Aja",
+            album_link: "https://open.spotify.com/album/1hOK2ey9W76x9GnftSRgrw",
+            artists: [
+                {
+                    name: "Steely Dan",
+                    link: "https://open.spotify.com/artist/6P7H3ai06vU1sGvdpBwDmE",
+                },
+            ],
+        },
+        duration_ms: 335037,
+    },
+    owner: mockMeData,
+}

@@ -14,9 +14,10 @@ export const CardText = ({ size, text, link, title }: CardTextProps) => {
     } else if (size === Size.l) {
         textSize = "font-semibold text-lg min-w-0 truncate text-ellipsis"
     }
+    const textNode = size === Size.xs ? <p>{text}</p> : <h6>{text}</h6>
     return (
         <a href={link} target="_blank" className={`text-text hover:underline ${textSize}`} title={title}>
-            {text}
+            {textNode}
         </a>
     )
 }
